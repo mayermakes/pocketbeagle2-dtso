@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * PocketBeagle 2: configure expansion-header P2.01 through P2.10 as GPIO.
+ *
+ * For header pins wired to two SoC balls, this overlay deliberately selects:
+ *   P2.01 -> AD24 / GPIO0_86
+ *   P2.03 -> AB22 / GPIO0_85
+ *   P2.05 -> C15  / GPIO1_24
+ *   P2.07 -> E15  / GPIO1_25
+ *   P2.09 -> A15  / GPIO1_22
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "beagle,am62-pocketbeagle2", "ti,am625";
+};
+
+&{/chosen} {
+	overlays {
+		pb2-p2-01-10-gpio.kernel = "P2.01-P2.10 userspace GPIO";
+	};
+};
+
+/* P2.01's other SoC ball (B20) is assigned to ECAP2 by the base DT. */
+&ecap2 {
+	pinctrl-0 = <>;
+	status = "disabled";
+};
+
+&main_gpio0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&P2_01_AD24_gpio>,
+		    <&P2_02_gpio>,
+		    <&P2_03_AB22_gpio>,
+		    <&P2_04_gpio>,
+		    <&P2_06_gpio>,
+		    <&P2_08_gpio>,
+		    <&P2_10_gpio>;
+	status = "okay";
+};
+
+&main_gpio1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&P2_05_C15_gpio>,
+		    <&P2_07_E15_gpio>,
+		    <&P2_09_A15_gpio>;
+	status = "okay";
+};

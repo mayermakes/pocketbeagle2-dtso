@@ -1,0 +1,76 @@
+// SPDX-License-Identifier: GPL-2.0-only OR MIT
+/*
+ * PocketBeagle 2: configure P1.33, P1.34, P1.35 and P1.36 as GPIO.
+ *
+ * Selected SoC balls:
+ *
+ *   P1.33 -> A17  -> GPIO1_29
+ *   P1.34 -> AD23 -> GPIO1_2
+ *   P1.35 -> AE21 -> GPIO0_88
+ *   P1.36 -> V20  -> GPIO0_55
+ *
+ * P1.33 has an alternate SoC connection:
+ *   AA23 -> GPIO0_56
+ *
+ * P1.36 has an alternate SoC connection:
+ *   B17 -> GPIO1_28
+ *
+ * The pinctrl definitions below deliberately select A17 for P1.33
+ * and V20 for P1.36 while disabling the alternate connections.
+ *
+ * P1.36's B17 pin is also used by EPWM2 in the base DTS, so EPWM2
+ * is disabled here to release that pin.
+ */
+
+/dts-v1/;
+/plugin/;
+
+/ {
+	compatible = "beagle,am62-pocketbeagle2", "ti,am625";
+};
+
+&{/chosen} {
+	overlays {
+		pb2-p1-33-36-gpio.kernel = "P1.33-P1.36 userspace GPIO";
+	};
+};
+
+/*
+ * P1.36 alternate connection:
+ *
+ * The base PocketBeagle 2 DTS enables EPWM2 on B17:
+ *
+ *   B17 -> I2C1_SCL.EHRPWM2_A
+ *
+ * Release B17 so P1.36 can be used through V20/GPIO0_55.
+ */
+&epwm2 {
+	pinctrl-0 = <>;
+	status = "disabled";
+};
+
+/*
+ * GPIO0:
+ *
+ * P1.35 -> AE21 -> GPIO0_88
+ * P1.36 -> V20  -> GPIO0_55
+ */
+&main_gpio0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&P1_35_gpio>,
+		    <&P1_36_V20_gpio>;
+	status = "okay";
+};
+
+/*
+ * GPIO1:
+ *
+ * P1.33 -> A17  -> GPIO1_29
+ * P1.34 -> AD23 -> GPIO1_2
+ */
+&main_gpio1 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&P1_33_A17_gpio>,
+		    <&P1_34_gpio>;
+	status = "okay";
+};
